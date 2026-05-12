@@ -1,0 +1,128 @@
+from manim import *
+import numpy as np
+
+class PythagoreanVideo(Scene):
+    def construct(self):
+        self.camera.background_color = "#0a0020"
+
+        # ── Title ──────────────────────────────────────────────────────────
+        title = Text("Pythagorean Theorem", font_size=50, color="#ffd700",
+                     weight=BOLD)
+        self.play(Write(title)); self.wait(0.4)
+        self.play(title.animate.scale(0.55).to_edge(UP, buff=0.18))
+
+        # ── Classic 3-4-5 right triangle ──────────────────────────────────
+        A = np.array([-2.5, -1.8, 0])
+        B = np.array([ 1.5, -1.8, 0])
+        C = np.array([-2.5,  1.8, 0])
+
+        tri = Polygon(A, B, C,
+                      fill_color="#1a1a4a", fill_opacity=0.8,
+                      stroke_color="#a78bfa", stroke_width=3)
+        self.play(Create(tri), run_time=1.0)
+
+        # Right-angle marker
+        ra = RightAngle(Line(A,B), Line(A,C), length=0.25,
+                        color="#ffd700", stroke_width=2)
+        self.play(Create(ra))
+
+        # Side labels
+        def mid(P, Q): return (P+Q)/2
+
+        side_a = MathTex(r"a=3", font_size=30, color="#60a5fa"
+                         ).move_to(mid(A,B)+DOWN*0.35)
+        side_b = MathTex(r"b=4", font_size=30, color="#34d399"
+                         ).move_to(mid(A,C)+LEFT*0.45)
+        side_c = MathTex(r"c=5", font_size=30, color="#f87171"
+                         ).move_to(mid(B,C)+RIGHT*0.45+UP*0.1)
+        self.play(Write(side_a), Write(side_b), Write(side_c))
+        self.wait(0.4)
+
+        # ── Animated squares on each side ─────────────────────────────────
+        # Square on side a (bottom, 4 wide)
+        sq_a = Square(side_length=4.0,
+                      fill_color="#1e3a5f", fill_opacity=0.7,
+                      stroke_color="#60a5fa", stroke_width=2)
+        sq_a.next_to(tri, DOWN, buff=0, aligned_edge=LEFT)
+        sq_a.shift(RIGHT*(B[0]-A[0])/2 - RIGHT*2.0)
+        sq_a.move_to(mid(A,B)+DOWN*2.0)
+
+        sq_a_lbl = MathTex(r"a^2=9", font_size=28,
+                            color="#60a5fa").move_to(sq_a.get_center())
+
+        # Square on side b (left, 3 tall)
+        sq_b = Square(side_length=3.6,
+                      fill_color="#1a4a35", fill_opacity=0.7,
+                      stroke_color="#34d399", stroke_width=2)
+        sq_b.move_to(mid(A,C)+LEFT*1.8)
+        sq_b_lbl = MathTex(r"b^2=16", font_size=28,
+                             color="#34d399").move_to(sq_b.get_center())
+
+        self.play(DrawBorderThenFill(sq_a), run_time=0.9)
+        self.play(Write(sq_a_lbl))
+        self.play(DrawBorderThenFill(sq_b), run_time=0.9)
+        self.play(Write(sq_b_lbl))
+
+        # Square on hypotenuse c — rotated
+        sq_c = Square(side_length=5.0,
+                      fill_color="#4a1a1a", fill_opacity=0.7,
+                      stroke_color="#f87171", stroke_width=2)
+        hyp_mid   = mid(B, C)
+        hyp_angle = np.arctan2(C[1]-B[1], C[0]-B[0])
+        sq_c.move_to(hyp_mid + RIGHT*2.5*np.cos(hyp_angle+PI/2)
+                              + UP*2.5*np.sin(hyp_angle+PI/2))
+        sq_c.rotate(hyp_angle)
+        sq_c_lbl = MathTex(r"c^2=25", font_size=28,
+                             color="#f87171").move_to(sq_c.get_center())
+
+        self.play(DrawBorderThenFill(sq_c), run_time=0.9)
+        self.play(Write(sq_c_lbl))
+        self.wait(0.4)
+
+        # ── Show the theorem equation ──────────────────────────────────────
+        eq1 = MathTex(r"a^2 + b^2 = c^2", font_size=52,
+                      color="#ffd700").move_to(RIGHT*3.0+UP*2.5)
+        eq2 = MathTex(r"9 + 16 = 25", font_size=42,
+                      color="#ffd700").next_to(eq1, DOWN, buff=0.3)
+        self.play(Write(eq1)); self.wait(0.3)
+        self.play(Write(eq2))
+        self.play(Flash(eq2, color=YELLOW, num_lines=14))
+
+        # ── Visual proof: slide a² + b² into c² ───────────────────────────
+        self.wait(0.5)
+        proof_lbl = Text("Visual Proof", font_size=26, color="#a78bfa",
+                         weight=BOLD).to_edge(DOWN, buff=0.25)
+        self.play(Write(proof_lbl))
+
+        # Colour-fill the two smaller squares and move them over c²
+        sq_a_copy = sq_a.copy().set_fill(color="#60a5fa", opacity=0.9)
+        sq_b_copy = sq_b.copy().set_fill(color="#34d399", opacity=0.9)
+        self.play(FadeIn(sq_a_copy), FadeIn(sq_b_copy))
+        self.play(
+            sq_a_copy.animate.move_to(sq_c.get_center()).scale(0.6),
+            sq_b_copy.animate.move_to(sq_c.get_center()).scale(0.6),
+            run_time=1.5
+        )
+        self.play(
+            sq_a_copy.animate.set_fill(color="#f87171"),
+            sq_b_copy.animate.set_fill(color="#f87171"),
+            run_time=0.6
+        )
+        self.play(Indicate(sq_c, color=YELLOW, scale_factor=1.07))
+        self.wait(0.6)
+
+        # ── General form ──────────────────────────────────────────────────
+        self.play(FadeOut(sq_a_copy, sq_b_copy, proof_lbl))
+        gen = MathTex(r"c = \sqrt{a^2 + b^2}", font_size=46,
+                      color="#a78bfa").move_to(RIGHT*3.0+DOWN*1.4)
+        self.play(Write(gen))
+        self.play(Flash(gen, color="#a78bfa", num_lines=12))
+        self.wait(1.0)
+
+        # ── Fun zoom-out of entire scene ──────────────────────────────────
+        everything = VGroup(tri, ra, sq_a, sq_b, sq_c,
+                            side_a, side_b, side_c,
+                            sq_a_lbl, sq_b_lbl, sq_c_lbl,
+                            eq1, eq2, gen)
+        self.play(everything.animate.scale(0.65).shift(LEFT*0.4), run_time=1.0)
+        self.wait(0.8)

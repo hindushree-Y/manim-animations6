@@ -1,0 +1,102 @@
+# VisualMind 🎬
+**AI-Powered Educational Animation Platform**  
+Hackathon-ready demo that renders real Manim animations on demand.
+
+---
+
+## Quick Start (3 steps)
+
+```bash
+# 1. Install Python deps
+pip install -r requirements.txt
+
+# 2a. Pre-render ALL videos (recommended, ~5–10 min first time)
+bash pre_render.sh
+
+# OR  2b. Start the server and render on-demand via the browser UI
+python app.py
+
+# 3. Open browser
+open http://localhost:5000
+```
+
+---
+
+## Project Structure
+
+```
+visualmind/
+├── app.py                   Flask backend + render API
+├── pre_render.sh            Pre-render all 6 videos
+├── requirements.txt
+│
+├── manim_scenes/            Manim Python files
+│   ├── photosynthesis.py    🌿 Biology
+│   ├── newton_laws.py       ⚡ Physics (3 sub-scenes)
+│   ├── water_molecule.py    💧 Chemistry
+│   ├── pythagorean.py       📐 Mathematics
+│   ├── bubble_sort.py       🔢 DSA / Algorithms
+│   └── solar_system.py      🌍 Astronomy
+│
+├── templates/
+│   ├── index.html           Homepage with animated cards
+│   └── player.html          Video player + sidebar
+│
+└── static/
+    └── videos/              Rendered .mp4 files land here
+```
+
+---
+
+## Topics & Animations
+
+| # | Topic | Subject | Key Visuals |
+|---|-------|---------|-------------|
+| 1 | Photosynthesis | Biology | Plant growth, sunlight rays, CO₂/O₂ arrows, chloroplast, equation |
+| 2 | Newton's Laws | Physics | Moving cars, force arrows, collision rebound, F=ma block demo |
+| 3 | Water Molecule | Chemistry | Atomic orbitals, electron orbit, covalent bonds, dipole moment |
+| 4 | Pythagorean Theorem | Maths | Animated squares, visual proof, area fill transformation |
+| 5 | Bubble Sort | DSA | Bar chart, comparisons, swap animations, O(n²) counter |
+| 6 | Solar System | Astronomy | Orbiting planets, starfield, Saturn rings, fun facts |
+
+---
+
+## API Endpoints
+
+| Method | Route | Description |
+|--------|-------|-------------|
+| `GET`  | `/` | Homepage |
+| `GET`  | `/play/<id>` | Video player page |
+| `POST` | `/api/render/<id>` | Trigger Manim render |
+| `GET`  | `/api/status/<id>` | Poll render progress |
+| `GET`  | `/api/topics` | JSON list of all topics |
+
+---
+
+## Render Quality
+
+Edit `pre_render.sh` or the Flask backend to change Manim quality:
+
+| Flag | Resolution | Speed |
+|------|-----------|-------|
+| `-ql` | 854×480 | Fast (~30–60 s/scene) |
+| `-qm` | 1280×720 | Medium (~90–180 s/scene) |
+| `-qh` | 1920×1080 | Slow (~5–10 min/scene) |
+
+---
+
+## Requirements
+
+- Python 3.10+
+- FFmpeg (must be in PATH) — `brew install ffmpeg` / `apt install ffmpeg`
+- LaTeX (for math rendering) — `apt install texlive-full` or MikTeX
+- ~2 GB disk for rendered videos
+
+---
+
+## Built With
+
+- **Manim Community Edition** — mathematical animation engine
+- **Flask** — lightweight Python web framework  
+- **FFmpeg** — video processing
+- **Space Grotesk + Syne** — typography
